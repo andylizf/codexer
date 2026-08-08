@@ -5,7 +5,6 @@ import glob
 import json
 import os
 import re
-import shutil
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -756,11 +755,6 @@ class CodexerApp(App):
         if entry is None:
             return
         self.action_focus_search()
-        codex_executable = shutil.which("codex")
-        if codex_executable is None:
-            self._set_status("codex CLI not found on PATH")
-            self.bell()
-            return
         self._set_status("")
         self.exit(ResumeRequest(entry.path, entry.session_id))
 
@@ -880,15 +874,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     app = CodexerApp(entries, initial_query=initial_query, config=config)
     result = app.run()
     if isinstance(result, ResumeRequest):
-        codex_executable = shutil.which("codex")
-        if codex_executable is None:
-            print(
-                "Unable to resume session: `codex` executable not found on PATH.",
-                file=sys.stderr,
-            )
-            return 1
         target = result.session_id or str(result.session_path)
-        os.execv(codex_executable, ["codex", "resume", target])
+        print(f"codex resume {target}")
     return 0
 
 
